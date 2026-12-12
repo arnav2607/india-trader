@@ -237,7 +237,9 @@ def cmd_execute(a):
         if o["approval"]["hash"] != order_hash(o) or o["hash"] != order_hash(o):
             print(f"#{o['id']} changed after approval - skipped"); continue
         o["status"] = "paper_filled"
-        ledger.append({k: o[k] for k in ("symbol", "side", "qty", "limit_price")} | {"at": now().isoformat()})
+        record = {k: o[k] for k in ("symbol", "side", "qty", "limit_price")}
+        record["at"] = now().isoformat()
+        ledger.append(record)
         print(f"#{o['id']} PAPER fill: {o['side']} {o['qty']} {o['symbol']} @ Rs {o['limit_price']:,.2f}")
         o["done_at"] = now().isoformat()
         day_count += 1

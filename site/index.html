@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2b">
+  <title>India Swing Lab | Paper Trading</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="logo">IS</span><div><strong>India Swing Lab</strong><small>AI research · paper trading</small></div></div><span class="sim">PAPER MODE</span></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">NSE · DAILY SWING SETUPS</p><h1>Signals, risk, and results.</h1><p class="muted">AI reviews chart indicators and recent headlines. Qualified setups enter the paper ledger at the next session open; stop, target, and trailing rules are tracked each session.</p></div><div class="refresh"><span class="dot"></span><span id="updated">Waiting for first scan</span><button id="reload" class="subtle">Refresh</button></div></section>
+    <section id="notice" class="notice">No scanner output has been published yet. Configure the scanner and API secret to start daily analysis.</section>
+    <section class="metrics" id="metrics"></section>
+    <section class="grid">
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">CURRENT BOOK</p><h2>Open paper trades</h2></div><span id="open-count" class="count">0</span></div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Qty</th><th>Entry</th><th>Mark</th><th>Stop</th><th>Target</th><th>Unrealized</th></tr></thead><tbody id="open-rows"></tbody></table></div><div id="empty-open" class="empty">No open paper positions.</div></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">PERFORMANCE</p><h2>Equity curve</h2></div><span class="micro">INR</span></div><div class="chart" id="equity-chart"><div class="empty">Daily performance will appear after scans.</div></div></article>
+    </section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">LATEST RESEARCH</p><h2>Signal feed</h2></div><span class="micro">Long only · cash equities</span></div><div id="signals" class="signal-list"></div></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">STRATEGY REVIEW</p><h2>Performance by setup</h2></div></div><div class="table-wrap"><table><thead><tr><th>Strategy</th><th>Closed trades</th><th>Win rate</th><th>Realized P&L</th><th>Open</th></tr></thead><tbody id="strategy-rows"></tbody></table></div><div id="empty-strategy" class="empty">Closed trade results will appear here.</div></section>
+    <details class="panel details"><summary>All paper trades and signal history</summary><div class="table-wrap"><table><thead><tr><th>Date</th><th>Symbol</th><th>Setup</th><th>Entry</th><th>Exit</th><th>Reason</th><th>P&L</th></tr></thead><tbody id="history-rows"></tbody></table></div></details>
+    <section class="footnote"><strong>Simulation limits.</strong> Signals are AI generated from supplied indicators, OHLCV bars and recent Google News RSS headlines. Price/news feeds are unofficial and may be delayed or incomplete. Paper fills use daily OHLC bars with a conservative stop-first rule if stop and target both trade in one candle. Charges, gap risk, liquidity and slippage are simplified. This is not investment advice; there are no live broker orders.</section>
+  </main>
+  <footer>India Swing Lab · Paper records only</footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "starting_capital_inr": 100000,
+  "cash_inr": 100000,
+  "equity_inr": 100000,
+  "signals": [],
+  "positions": [],
+  "daily": [],
+  "last_run": null
+}

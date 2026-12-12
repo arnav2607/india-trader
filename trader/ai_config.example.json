@@ -1,0 +1,17 @@
+{
+  "starting_capital_inr": 100000,
+  "universe": [
+    "RELIANCE", "HDFCBANK", "ICICIBANK", "SBIN", "INFY", "TCS", "BHARTIARTL", "LT",
+    "ITC", "AXISBANK", "KOTAKBANK", "BAJFINANCE", "MARUTI", "SUNPHARMA", "TATAMOTORS"
+  ],
+  "risk_per_trade_pct": 0.5,
+  "max_position_pct": 10,
+  "max_open_positions": 5,
+  "min_confidence": 75,
+  "min_reward_risk": 2.0,
+  "atr_stop_multiple": 2.0,
+  "atr_trailing_multiple": 2.5,
+  "estimated_charges_pct_per_side": 0.1,
+  "max_entry_gap_pct": 1.5,
+  "model": "gpt-6-luna"
+}

@@ -56,3 +56,24 @@ After 10 trading days the table is your 2-week result. Paper fills assume your l
 - Not financial advice; you can lose money. Prices are unofficial and may lag.
 - The order-flow paper simulator assumes every approved limit order fills fully. The strategy journal records the entry and exit prices you provide; it does not generate AI signals or verify strategy quality.
 - Holidays are manual; circuit limits, taxes (STCG/LTCG), and charges aren't modelled.
+
+## Automated AI swing scanner (paper only)
+The AI scanner reviews daily OHLCV history, calculated chart indicators, Nifty 50 context, and recent company and India-market headlines for a configurable NSE watchlist. It uses the OpenAI Responses API to assess each ticker, then applies hard checks to confidence, stop/target direction, risk/reward, price drift, and position sizing. Qualified signals are queued after the close and paper-filled at the next session's open when data is next refreshed. Open positions are checked against daily OHLC for stop/target exits; trailing stops ratchet after each candle closes. If both stop and target fall inside one daily candle, the simulator assumes the stop happened first. The default watchlist has 15 liquid NSE names; it does not scan every Indian listing or intraday charts.
+
+To run locally:
+
+    cp trader/ai_config.example.json trader/ai_config.json
+    export OPENAI_API_KEY="your-key-in-your-shell"
+    python3 ai_scanner.py
+
+The key is never stored in the repository. The scheduled scan makes one AI call per watchlist symbol on each weekday run; API use may incur charges and requires API access/credits separately from a ChatGPT subscription. Yahoo Finance chart data and Google News RSS are unofficial feeds and can be delayed, missing, adjusted, or unavailable. Scanner output is a research hypothesis, not a recommendation or promise of returns.
+
+The Pages dashboard reads `site/data/dashboard.json`. Trade sizing starts from the example capital and uses a 0.5% equity risk budget per trade and a 10% maximum position size by default. Settings are in `trader/ai_config.example.json`.
+
+### Enable the scheduled scanner and Pages site
+1. In repository **Settings → Secrets and variables → Actions**, add a repository secret named `OPENAI_API_KEY`. Never put the key in a commit, issue, or chat.
+2. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source.
+3. In **Actions**, enable workflows if GitHub prompts you. The market scan runs on weekdays after the NSE close; you can also start it with **Actions → Indian market scan and paper simulation → Run workflow**.
+4. The site URL will be `https://arnav2607.github.io/india-trader/` after the Pages deployment succeeds.
+
+The dashboard and `site/data/dashboard.json` include generated signals and the paper-trade record. GitHub Pages is publicly reachable, so the signals, stop/target levels, and performance history shown there are visible to anyone with the URL. The browser dashboard is read-only; the scanner updates its data through GitHub Actions. GitHub Pages on a private repository requires a plan that supports private-repository Pages; on GitHub Free the repository must be public. See [GitHub Pages publishing-source requirements](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
