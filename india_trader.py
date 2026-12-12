@@ -2,10 +2,10 @@
 """
 india_trader.py - budget -> risk -> ticket -> approve -> execute, for NSE/BSE equities.
 
-Standard library only (Python 3.8+). Live orders need `pip install kiteconnect`.
+Standard library only (Python 3.8+). This project records paper trades only.
 
 SAFETY MODEL
-  * Paper trading is the default. Live needs config "paper": false AND --live.
+  * Paper only. No broker connection or live order support.
   * Every order needs YOUR typed approval:  approve --id 3 --phrase "YES RELIANCE 10"
   * Approval is bound to the exact order (hash). Edit the order -> approval is void.
   * Risk check must PASS before an order can be approved.
@@ -224,24 +224,10 @@ def cmd_approve(a):
 def cmd_execute(a):
     cfg = load(F("config.json"))
     orders = load(F("orders.json"))
-    live = bool(a.live)
-    if live and cfg.get("paper", True):
-        sys.exit('Live blocked: config.json has "paper": true. Flip it to false deliberately.')
-    ok, why = market_status(cfg)
-    if live and not ok:
-        sys.exit(f"Market closed ({why}); not sending live orders.")
     todo = [o for o in orders if o["status"] == "proposed" and o["approval"]
             and (a.id is None or o["id"] == a.id)]
     if not todo:
         sys.exit("No approved orders to execute.")
-    kite = None
-    if live:
-        try:
-            from kiteconnect import KiteConnect
-        except ImportError:
-            sys.exit("pip install kiteconnect  (Zerodha). For other brokers adapt send_live().")
-        kite = KiteConnect(api_key=os.environ["KITE_API_KEY"])
-        kite.set_access_token(os.environ["KITE_ACCESS_TOKEN"])
     ledger = load(F("paper_ledger.json"), [])
     day_count = sum(1 for o in orders if o["status"] in ("executed", "paper_filled")
                     and o.get("done_at", "")[:10] == now().strftime("%Y-%m-%d"))
@@ -250,16 +236,9 @@ def cmd_execute(a):
             print("Daily order limit reached; stopping."); break
         if o["approval"]["hash"] != order_hash(o) or o["hash"] != order_hash(o):
             print(f"#{o['id']} changed after approval - skipped"); continue
-        if live:
-            oid = kite.place_order(variety="regular", exchange=o["exchange"], tradingsymbol=o["symbol"],
-                                   transaction_type=o["side"], quantity=o["qty"], product="CNC",
-                                   order_type="LIMIT", price=o["limit_price"], validity="DAY")
-            o["status"], o["broker_order_id"] = "executed", str(oid)
-            print(f"#{o['id']} SENT live, broker order id {oid}")
-        else:
-            o["status"] = "paper_filled"
-            ledger.append({k: o[k] for k in ("symbol", "side", "qty", "limit_price")} | {"at": now().isoformat()})
-            print(f"#{o['id']} PAPER fill: {o['side']} {o['qty']} {o['symbol']} @ Rs {o['limit_price']:,.2f}")
+        o["status"] = "paper_filled"
+        ledger.append({k: o[k] for k in ("symbol", "side", "qty", "limit_price")} | {"at": now().isoformat()})
+        print(f"#{o['id']} PAPER fill: {o['side']} {o['qty']} {o['symbol']} @ Rs {o['limit_price']:,.2f}")
         o["done_at"] = now().isoformat()
         day_count += 1
     save(F("orders.json"), orders)
@@ -418,7 +397,7 @@ def main():
     sp.add_parser("check").set_defaults(fn=cmd_check)
     sp.add_parser("show").set_defaults(fn=cmd_show)
     ap = sp.add_parser("approve"); ap.add_argument("--id", type=int, required=True); ap.add_argument("--phrase"); ap.set_defaults(fn=cmd_approve)
-    e = sp.add_parser("execute"); e.add_argument("--id", type=int); e.add_argument("--live", action="store_true"); e.set_defaults(fn=cmd_execute)
+    e = sp.add_parser("execute", help="execute approved orders in the local paper ledger only"); e.add_argument("--id", type=int); e.set_defaults(fn=cmd_execute)
     po = sp.add_parser("paper-open", help="record a simulated strategy trade"); po.add_argument("symbol"); po.add_argument("--qty", type=int, required=True); po.add_argument("--entry", type=float, required=True); po.add_argument("--strategy", required=True); po.add_argument("--thesis"); po.set_defaults(fn=cmd_paper_open)
     pc = sp.add_parser("paper-close", help="close a simulated strategy trade"); pc.add_argument("--id", type=int, required=True); pc.add_argument("--price", type=float, required=True); pc.set_defaults(fn=cmd_paper_close)
     pm = sp.add_parser("paper-mark", help="save current marks for open trades"); pm.add_argument("--fetch", action="store_true"); pm.set_defaults(fn=cmd_paper_mark)

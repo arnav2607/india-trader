@@ -11,7 +11,7 @@ Single-file, standard-library Python (3.8+) pipeline inspired by Jakeschincariol
     # edit trader/config.json (budget, caps) and trader/targets.json (your stocks + weights)
     # add NSE holiday dates to trader/holidays.json (nseindia.com)
 
-## Daily flow (paper mode by default)
+## Simulated order flow
     python3 india_trader.py clock                 # IST market hours + holidays
     python3 india_trader.py quote RELIANCE TCS    # prices (Yahoo, unofficial - verify with your broker)
     python3 india_trader.py size --fetch          # whole-share LIMIT orders in Rs, buffer + per-stock cap
@@ -46,20 +46,13 @@ Each trading day: place/approve/execute your paper orders in market hours, then 
 Day P&L = change in value of holdings - net cash bought that day - estimated charges (`est_charges_pct`, rough).
 After 10 trading days the table is your 2-week result. Paper fills assume your limit price filled fully.
 
-## Going live (Zerodha Kite Connect example)
-1. Run paper for a few weeks first.
-2. `pip install kiteconnect`; set env vars KITE_API_KEY and KITE_ACCESS_TOKEN (token is regenerated daily by Kite login). Never paste keys in chat or commit them.
-3. Set `"paper": false` in config.json, then: `python3 india_trader.py execute --live`
-4. Other brokers (Dhan, Upstox, Angel One, etc.): replace the `place_order` call in `cmd_execute`.
-5. Check your broker's and SEBI's current rules on API/algo trading and static-IP/registration requirements.
-
 ## Guardrails (enforced in code)
-- Paper default; live needs config flag AND --live AND market open.
+- Paper trading only; the program has no broker order connection.
 - Approval needs an exact typed phrase per order and is bound to a hash of the order; any edit voids it.
 - Risk check must PASS first: delivery (CNC) only, LIMIT only, plain equity symbols only (no F&O), per-order Rs cap, per-stock % cap, cash buffer, daily order limit, blocked/allowed lists.
 - No margin, intraday, shorting or options.
 
 ## Limits
 - Not financial advice; you can lose money. Prices are unofficial and may lag.
-- Limit orders may not fill; there is no order-status polling or stop-loss logic yet.
+- The order-flow paper simulator assumes every approved limit order fills fully. The strategy journal records the entry and exit prices you provide; it does not generate AI signals or verify strategy quality.
 - Holidays are manual; circuit limits, taxes (STCG/LTCG), and charges aren't modelled.
