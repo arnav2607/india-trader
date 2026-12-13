@@ -20,5 +20,5 @@
   "target_r_multiple": 2.0,
   "max_holding_sessions": 20,
   "max_entry_gap_pct": 1.5,
-  "model": "gpt-6-luna"
+  "model": "gemini-3.8-flash"
 }

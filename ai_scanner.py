@@ -2,7 +2,7 @@
 """AI-assisted NSE swing scanner and conservative paper-trade simulator.
 
 Uses Yahoo Finance chart data (unofficial) and Google News RSS. Never places live orders.
-OPENAI_API_KEY is needed for AI analysis and must be set outside source control.
+GEMINI_API_KEY is needed for AI analysis and must be set outside source control.
 """
 import json
 import math
@@ -110,9 +110,9 @@ SCHEMA = {
 
 
 def ask_ai(symbol, bars, tech, news, model, market_tech, market_news):
-    key = os.environ.get("OPENAI_API_KEY")
+    key = os.environ.get("GEMINI_API_KEY")
     if not key:
-        raise SystemExit("Set OPENAI_API_KEY in the environment (never commit it).")
+        raise SystemExit("Set GEMINI_API_KEY in the environment (never commit it).")
     prompt = {"symbol": symbol, "exchange": "NSE", "timeframe": "daily swing trade, typical holding period 3-20 sessions",
               "nifty_50_market_context": market_tech,
               "technical_indicators": tech, "recent_daily_ohlcv": bars[-60:],
@@ -124,18 +124,23 @@ def ask_ai(symbol, bars, tech, news, model, market_tech, market_news):
       "No leverage, shorts, derivatives, or guaranteed outcomes. "
       "For BUY, set entry near supplied latest close, stop below entry and a plausible technical invalidation, "
       "target above entry, reward/risk at least 2, trailing_atr_multiple between 1.5 and 3.0. Keep reasoning concise and cite which supplied evidence mattered.")
-    body = json.dumps({"model": model, "instructions": instructions,
-      "input": json.dumps(prompt, ensure_ascii=False),
-      "text": {"format": {"type": "json_schema", "name": "swing_trade_setup", "strict": True, "schema": SCHEMA}}}).encode()
-    req = urllib.request.Request("https://api.openai.com/v1/responses", data=body,
-      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, method="POST")
+    body = json.dumps({
+      "system_instruction": {"parts": [{"text": instructions}]},
+      "contents": [{"role": "user", "parts": [{"text": json.dumps(prompt, ensure_ascii=False)}]}],
+      "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": SCHEMA},
+    }).encode()
+    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model, safe='')}:generateContent"
+    req = urllib.request.Request(endpoint, data=body,
+      headers={"x-goog-api-key": key, "Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=90) as res:
         response = json.load(res)
-    for item in response.get("output", []):
-        for content in item.get("content", []):
-            if content.get("type") == "output_text":
-                return json.loads(content["text"])
-    raise ValueError("The AI response did not contain structured output")
+    candidates = response.get("candidates", [])
+    for candidate in candidates:
+        parts = candidate.get("content", {}).get("parts", [])
+        for part in parts:
+            if part.get("text"):
+                return json.loads(part["text"])
+    raise ValueError("The Gemini response did not contain structured output")
 
 
 def valid_buy(plan, tech, cfg):
@@ -258,7 +263,7 @@ def run():
                 sig = {"id": signal_id, "symbol": symbol, "date": bars[-1]["date"], "created_at": now,
                        "status": "PENDING_NEXT_OPEN" if ok else ("NO_TRADE" if setup else "NO_SETUP"), "confidence": plan["confidence"],
                        "price": tech["close"], "indicators": tech, "news": news,
-                       "plan": plan, "source": "Yahoo Finance + Google News RSS + OpenAI Responses API"}
+                       "plan": plan, "source": "Yahoo Finance + Google News RSS + Gemini API"}
                 state["signals"].append(sig)
             # Fill earlier close-time signals at the next available session open.
             for prior in state["signals"]:

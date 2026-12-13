@@ -58,14 +58,14 @@ After 10 trading days the table is your 2-week result. Paper fills assume your l
 - Holidays are manual; circuit limits, taxes (STCG/LTCG), and charges aren't modelled.
 
 ## Automated AI swing scanner (paper only)
-The scanner first checks a fixed, explainable setup: 20-session high breakout, close above a rising 20/50-day trend, relative volume, RSI band, and a bullish Nifty 50 regime. Only candidates are sent to the OpenAI Responses API with daily OHLCV, indicators, and Google News RSS headlines for company and India-market context. Deterministic checks then reject weak confidence, invalid stop/target order, insufficient reward/risk, excessive entry drift, or oversized risk. Qualified signals are queued after the close and paper-filled at the next session's open when data is next refreshed. Open positions are checked against daily OHLC for stop/target exits; trailing stops ratchet after each candle closes. If stop and target both trade inside one candle, the simulator assumes the stop happened first. The default watchlist has 15 liquid NSE names; it does not scan every Indian listing or intraday charts.
+The scanner first checks a fixed, explainable setup: 20-session high breakout, close above a rising 20/50-day trend, relative volume, RSI band, and a bullish Nifty 50 regime. Only candidates are sent to the Gemini API with daily OHLCV, indicators, and Google News RSS headlines for company and India-market context. Deterministic checks then reject weak confidence, invalid stop/target order, insufficient reward/risk, excessive entry drift, or oversized risk. Qualified signals are queued after the close and paper-filled at the next session's open when data is next refreshed. Open positions are checked against daily OHLC for stop/target exits; trailing stops ratchet after each candle closes. If stop and target both trade inside one candle, the simulator assumes the stop happened first. The default watchlist has 15 liquid NSE names; it does not scan every Indian listing or intraday charts.
 
 The current news input is headlines only. The scanner does not yet read NSE/BSE filing documents or full article text, so headlines are leads rather than verified facts.
 
 To run locally:
 
     cp trader/ai_config.example.json trader/ai_config.json
-    export OPENAI_API_KEY="your-key-in-your-shell"
+    export GEMINI_API_KEY="your-key-in-your-shell"
     python3 ai_scanner.py
 
 The key is never stored in the repository. The scheduled scan makes one AI call per watchlist symbol on each weekday run; API use may incur charges and requires API access/credits separately from a ChatGPT subscription. Yahoo Finance chart data and Google News RSS are unofficial feeds and can be delayed, missing, adjusted, or unavailable. Scanner output is a research hypothesis, not a recommendation or promise of returns.
@@ -75,7 +75,7 @@ The Time Machine replays that same technical setup across up to five years of da
 The Pages dashboard reads `site/data/dashboard.json`. Trade sizing starts from the example capital and uses a 0.5% equity risk budget per trade and a 10% maximum position size by default. Settings are in `trader/ai_config.example.json`.
 
 ### Enable the scheduled scanner and Pages site
-1. In repository **Settings → Secrets and variables → Actions**, add a repository secret named `OPENAI_API_KEY`. Never put the key in a commit, issue, or chat.
+1. In repository **Settings → Secrets and variables → Actions**, add a repository secret named `GEMINI_API_KEY`. Never put the key in a commit or issue. Use a key from Google AI Studio and review Google's Gemini API data-use terms for your account's tier.
 2. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source.
 3. In **Actions**, enable workflows if GitHub prompts you. The market scan runs on weekdays after the NSE close; you can also start it with **Actions → Indian market scan and paper simulation → Run workflow**.
 4. The site URL will be `https://arnav2607.github.io/india-trader/` after the Pages deployment succeeds.

@@ -12,7 +12,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,13 +23,13 @@ jobs:
       - name: Prepare private scanner configuration
         run: cp trader/ai_config.example.json trader/ai_config.json
       - name: Scan charts and headlines, then update paper positions
-        if: env.OPENAI_API_KEY != ''
+        if: env.GEMINI_API_KEY != ''
         run: python ai_scanner.py
       - name: Note missing model key
-        if: env.OPENAI_API_KEY == ''
-        run: echo "Set the repository Actions secret OPENAI_API_KEY to enable AI scans."
+        if: env.GEMINI_API_KEY == ''
+        run: echo "Set the repository Actions secret GEMINI_API_KEY to enable AI scans."
       - name: Save scan history
-        if: env.OPENAI_API_KEY != ''
+        if: env.GEMINI_API_KEY != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
