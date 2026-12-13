@@ -125,7 +125,7 @@ def ask_ai(symbol, bars, tech, news, model, market_tech, market_news):
       "For BUY, set entry near supplied latest close, stop below entry and a plausible technical invalidation, "
       "target above entry, reward/risk at least 2, trailing_atr_multiple between 1.5 and 3.0. Keep reasoning concise and cite which supplied evidence mattered.")
     body = json.dumps({
-      "system_instruction": {"parts": [{"text": instructions}]},
+      "systemInstruction": {"parts": [{"text": instructions}]},
       "contents": [{"role": "user", "parts": [{"text": json.dumps(prompt, ensure_ascii=False)}]}],
       "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": SCHEMA},
     }).encode()
