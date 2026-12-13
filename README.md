@@ -1,6 +1,6 @@
 # India Trader (NSE/BSE) - paper trading journal
 
-Single-file, standard-library Python (3.8+) pipeline inspired by Jakeschincariol/trader-skill, rebuilt for Indian equities.
+Indian swing-trading research and paper simulator, adapted from the workflow ideas in Jake Schincariol's [day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill). That pack is US-focused and intraday; this project replaces its market, clock, data, and setup assumptions with a daily NSE swing workflow.
 
     budget (size) -> risk (check) -> ticket (show) -> YOUR approval (approve) -> execute
 
@@ -58,7 +58,9 @@ After 10 trading days the table is your 2-week result. Paper fills assume your l
 - Holidays are manual; circuit limits, taxes (STCG/LTCG), and charges aren't modelled.
 
 ## Automated AI swing scanner (paper only)
-The AI scanner reviews daily OHLCV history, calculated chart indicators, Nifty 50 context, and recent company and India-market headlines for a configurable NSE watchlist. It uses the OpenAI Responses API to assess each ticker, then applies hard checks to confidence, stop/target direction, risk/reward, price drift, and position sizing. Qualified signals are queued after the close and paper-filled at the next session's open when data is next refreshed. Open positions are checked against daily OHLC for stop/target exits; trailing stops ratchet after each candle closes. If both stop and target fall inside one daily candle, the simulator assumes the stop happened first. The default watchlist has 15 liquid NSE names; it does not scan every Indian listing or intraday charts.
+The scanner first checks a fixed, explainable setup: 20-session high breakout, close above a rising 20/50-day trend, relative volume, RSI band, and a bullish Nifty 50 regime. Only candidates are sent to the OpenAI Responses API with daily OHLCV, indicators, and Google News RSS headlines for company and India-market context. Deterministic checks then reject weak confidence, invalid stop/target order, insufficient reward/risk, excessive entry drift, or oversized risk. Qualified signals are queued after the close and paper-filled at the next session's open when data is next refreshed. Open positions are checked against daily OHLC for stop/target exits; trailing stops ratchet after each candle closes. If stop and target both trade inside one candle, the simulator assumes the stop happened first. The default watchlist has 15 liquid NSE names; it does not scan every Indian listing or intraday charts.
+
+The current news input is headlines only. The scanner does not yet read NSE/BSE filing documents or full article text, so headlines are leads rather than verified facts.
 
 To run locally:
 
@@ -67,6 +69,8 @@ To run locally:
     python3 ai_scanner.py
 
 The key is never stored in the repository. The scheduled scan makes one AI call per watchlist symbol on each weekday run; API use may incur charges and requires API access/credits separately from a ChatGPT subscription. Yahoo Finance chart data and Google News RSS are unofficial feeds and can be delayed, missing, adjusted, or unavailable. Scanner output is a research hypothesis, not a recommendation or promise of returns.
+
+The Time Machine replays that same technical setup across up to five years of daily bars, enters at the next session's open, applies stops, targets, trailing stops, estimated costs and a 20-session time exit, then bootstraps historical trade returns into 10,000 scenarios for the next 20 trades. It shows sample size and a return range; these are historical scenarios, not predictions. The replay does not reproduce the AI's past news filter, and combined results do not model cross-stock correlation or overlapping portfolio constraints.
 
 The Pages dashboard reads `site/data/dashboard.json`. Trade sizing starts from the example capital and uses a 0.5% equity risk budget per trade and a 10% maximum position size by default. Settings are in `trader/ai_config.example.json`.
 

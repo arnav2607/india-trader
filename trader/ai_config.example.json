@@ -12,6 +12,13 @@
   "atr_stop_multiple": 2.0,
   "atr_trailing_multiple": 2.5,
   "estimated_charges_pct_per_side": 0.1,
+  "estimated_slippage_pct_per_side": 0.1,
+  "breakout_lookback": 20,
+  "min_volume_ratio": 1.2,
+  "rsi_min": 50,
+  "rsi_max": 75,
+  "target_r_multiple": 2.0,
+  "max_holding_sessions": 20,
   "max_entry_gap_pct": 1.5,
   "model": "gpt-6-luna"
 }
