@@ -8,6 +8,13 @@ predictions. No broker connection or order placement exists here.
 import random
 import statistics
 
+STRATEGIES = {
+    "breakout_20": "20-day high breakout",
+    "breakout_55": "55-day high breakout",
+    "breakout_10": "10-day range breakout",
+    "trend_pullback": "Rising-trend pullback and reclaim",
+}
+
 
 def _sma(values, n, end):
     if end + 1 < n:
@@ -47,24 +54,79 @@ def _market_is_bullish(market_bars, date, index):
     return closes[mi] > _sma(closes, 50, mi) and _sma(closes, 20, mi) > _sma(closes, 50, mi)
 
 
-def _candidate(bars, i, cfg, market_bars):
-    lookback = int(cfg.get("breakout_lookback", 20))
-    if i < max(lookback, 50):
-        return None
+def _strategy_checks(bars, i, cfg, market_bars):
+    """Return transparent pass/fail checks for each long-only setup."""
+    if i < 55:
+        return []
     closes = [b["close"] for b in bars]
-    prior_high = max(b["high"] for b in bars[i - lookback:i])
     sma20, sma50 = _sma(closes, 20, i), _sma(closes, 50, i)
+    atr = _atr(bars, 14, i)
     avg_volume = sum(b["volume"] for b in bars[i - 20:i]) / 20
     volume_ratio = bars[i]["volume"] / avg_volume if avg_volume else 0
     rsi = _rsi(closes, 14, i)
-    if not (closes[i] > prior_high and closes[i] > sma50 and sma20 > sma50
-            and volume_ratio >= cfg.get("min_volume_ratio", 1.2)
-            and cfg.get("rsi_min", 50) <= rsi <= cfg.get("rsi_max", 75)
-            and _market_is_bullish(market_bars, bars[i]["date"], i)):
-        return None
-    return {"close": closes[i], "atr14": _atr(bars, 14, i), "rsi14": rsi,
-            "sma20": sma20, "sma50": sma50, "prior_high": prior_high,
-            "volume_ratio20": volume_ratio, "date": bars[i]["date"]}
+    close, low = closes[i], bars[i]["low"]
+    market_ok = _market_is_bullish(market_bars, bars[i]["date"], i)
+    trend_ok = close > sma50 and sma20 > sma50
+    common = {"close": close, "atr14": atr, "rsi14": rsi, "sma20": sma20,
+              "sma50": sma50, "volume_ratio20": volume_ratio,
+              "date": bars[i]["date"], "market_regime_ok": market_ok}
+
+    def check(strategy_id, conditions, extra=None):
+        failed = [label for passed, label in conditions if not passed]
+        result = {**common, "strategy_id": strategy_id,
+                  "setup_name": STRATEGIES[strategy_id],
+                  "eligible": not failed, "failed_rules": failed,
+                  "matched_rules": [label for passed, label in conditions if passed]}
+        if extra:
+            result.update(extra)
+        return result
+
+    market_rule = (market_ok, "Nifty 50 is above its 50-day average with 20-day average above 50-day average")
+    trend_rule = (trend_ok, "stock close is above SMA50 and SMA20 is above SMA50")
+    tests = []
+    for strategy_id, lookback, min_volume, rsi_min, rsi_max in (
+        ("breakout_20", int(cfg.get("breakout_lookback", 20)), cfg.get("min_volume_ratio", 1.2),
+         cfg.get("rsi_min", 50), cfg.get("rsi_max", 75)),
+        ("breakout_55", 55, cfg.get("breakout_55_min_volume_ratio", 1.0), 50, 80),
+        ("breakout_10", 10, cfg.get("breakout_10_min_volume_ratio", 1.3), 52, 78),
+    ):
+        prior_high = max(b["high"] for b in bars[i - lookback:i])
+        conditions = [
+            market_rule, trend_rule,
+            (close > prior_high, f"close {close:.2f} is above prior {lookback}-day high {prior_high:.2f}"),
+            (volume_ratio >= min_volume, f"volume ratio {volume_ratio:.2f}x meets {min_volume:.2f}x minimum"),
+            (rsi_min <= rsi <= rsi_max, f"RSI14 {rsi:.1f} is within {rsi_min}-{rsi_max}"),
+        ]
+        tests.append(check(strategy_id, conditions, {"prior_high": prior_high,
+            "lookback": lookback, "volume_min": min_volume, "rsi_min": rsi_min, "rsi_max": rsi_max}))
+
+    prior_swing_high = max(b["high"] for b in bars[i - 3:i])
+    pullback_near_sma20 = low <= sma20 + 0.4 * atr and low >= sma20 - atr
+    pullback_conditions = [
+        market_rule, trend_rule,
+        (close > sma20, f"close {close:.2f} reclaimed above SMA20 {sma20:.2f}"),
+        (close > prior_swing_high, f"close {close:.2f} reclaimed above prior 3-day high {prior_swing_high:.2f}"),
+        (pullback_near_sma20, "recent low retested the SMA20 area without exceeding a 1 ATR undershoot"),
+        (volume_ratio >= cfg.get("pullback_min_volume_ratio", 0.8),
+         f"volume ratio {volume_ratio:.2f}x meets pullback minimum {cfg.get('pullback_min_volume_ratio', 0.8):.2f}x"),
+        (45 <= rsi <= 68, f"RSI14 {rsi:.1f} is within 45-68 for a trend reset"),
+    ]
+    tests.append(check("trend_pullback", pullback_conditions, {"prior_high": prior_swing_high,
+        "lookback": 3, "volume_min": cfg.get("pullback_min_volume_ratio", 0.8), "rsi_min": 45, "rsi_max": 68}))
+    return tests
+
+
+def strategy_candidates(bars, i, cfg, market_bars):
+    """Return every enabled, rule-qualified setup with auditable rule evidence."""
+    checks = _strategy_checks(bars, i, cfg, market_bars)
+    return [c for c in checks if c["eligible"]]
+
+
+def _candidate(bars, i, cfg, market_bars):
+    """Compatibility helper: prefer the established breakout, then any candidate."""
+    candidates = strategy_candidates(bars, i, cfg, market_bars)
+    return next((c for c in candidates if c["strategy_id"] == "breakout_20"),
+                candidates[0] if candidates else None)
 
 
 def _trade(bars, i, tech, cfg):
@@ -155,25 +217,34 @@ def _monte_carlo(trades, cfg, replays=10000, future_trades=20, seed=19):
 
 
 def run_universe(series_by_symbol, market_bars, cfg):
-    """Replay the exact rule on each symbol's past daily bars; aggregate per-trade R paths."""
-    all_trades, by_symbol = [], {}
-    for symbol, bars in series_by_symbol.items():
-        trades, i = [], 50
-        while i < len(bars) - 1:
-            tech = _candidate(bars, i, cfg, market_bars)
-            if tech:
-                trade = _trade(bars, i, tech, cfg)
-                if trade:
-                    trade["symbol"] = symbol
-                    trades.append(trade)
-                    next_i = next((j for j in range(i + 1, len(bars)) if bars[j]["date"] == trade["exit_date"]), i + 1)
-                    i = next_i + 1
-                    continue
-            i += 1
-        by_symbol[symbol] = _summary(trades, cfg)
-        all_trades.extend(trades)
-    all_trades.sort(key=lambda t: (t["entry_date"], t["symbol"]))
-    return {"strategy": "NSE 20-session high breakout, trend, volume, RSI; next-open entry; 2 ATR stop; 2R target; ATR trail",
-            "bar_interval": "1d", "symbols": by_symbol, "aggregate": _summary(all_trades, cfg),
-            "monte_carlo": _monte_carlo(all_trades, cfg),
-            "interpretation": "Historical walk-forward replay plus bootstrap of realized trade R-multiples. This is not a forecast."}
+    """Replay each strategy independently to keep performance attributed by setup."""
+    strategy_reports = {}
+    for strategy_id, setup_name in STRATEGIES.items():
+        all_trades, by_symbol = [], {}
+        for symbol, bars in series_by_symbol.items():
+            trades, i = [], 55
+            while i < len(bars) - 1:
+                candidate = next((c for c in strategy_candidates(bars, i, cfg, market_bars)
+                                  if c["strategy_id"] == strategy_id), None)
+                if candidate:
+                    trade = _trade(bars, i, candidate, cfg)
+                    if trade:
+                        trade["symbol"] = symbol
+                        trade["strategy"] = setup_name
+                        trades.append(trade)
+                        next_i = next((j for j in range(i + 1, len(bars)) if bars[j]["date"] == trade["exit_date"]), i + 1)
+                        i = next_i + 1
+                        continue
+                i += 1
+            by_symbol[symbol] = _summary(trades, cfg)
+            all_trades.extend(trades)
+        all_trades.sort(key=lambda t: (t["entry_date"], t["symbol"]))
+        strategy_reports[strategy_id] = {"name": setup_name, "symbols": by_symbol,
+            "aggregate": _summary(all_trades, cfg), "monte_carlo": _monte_carlo(all_trades, cfg)}
+
+    primary = strategy_reports["breakout_20"]
+    return {"strategy": "Four separate NSE swing setups; daily bars; next-open entries; ATR stops/trailing and 2R targets",
+            "bar_interval": "1d", "strategies": strategy_reports,
+            "symbols": primary["symbols"], "aggregate": primary["aggregate"],
+            "monte_carlo": primary["monte_carlo"],
+            "interpretation": "Each setup is replayed separately using only data available at the signal close; next-session open entry, estimated charges/slippage, ATR stop/trail, 2R target, and 20-session time exit. The current constituent list is applied to historical data, so membership changes and survivor bias are not represented. Bootstrap scenarios are not forecasts."}

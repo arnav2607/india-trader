@@ -1,8 +1,13 @@
 {
   "starting_capital_inr": 100000,
   "universe": [
-    "RELIANCE", "HDFCBANK", "ICICIBANK", "SBIN", "INFY", "TCS", "BHARTIARTL", "LT",
-    "ITC", "AXISBANK", "KOTAKBANK", "BAJFINANCE", "MARUTI", "SUNPHARMA", "TATAMOTORS"
+    "ADANIENT", "ADANIPORTS", "APOLLOHOSP", "ASIANPAINT", "AXISBANK", "BSE", "BAJAJ-AUTO",
+    "BAJFINANCE", "BAJAJFINSV", "BEL", "BHARTIARTL", "CIPLA", "COALINDIA", "DRREDDY",
+    "EICHERMOT", "ETERNAL", "GRASIM", "HCLTECH", "HDFCBANK", "HDFCLIFE", "HINDALCO",
+    "HINDUNILVR", "ICICIBANK", "ITC", "INFY", "INDIGO", "JSWSTEEL", "JIOFIN", "KOTAKBANK",
+    "LT", "M&M", "MARUTI", "MAXHEALTH", "NTPC", "NESTLEIND", "ONGC", "POWERGRID",
+    "RELIANCE", "SBILIFE", "SHRIRAMFIN", "SBIN", "SUNPHARMA", "TCS", "TATACONSUM", "TMPV",
+    "TATASTEEL", "TECHM", "TITAN", "TRENT", "ULTRACEMCO"
   ],
   "risk_per_trade_pct": 0.5,
   "max_position_pct": 10,
@@ -15,6 +20,12 @@
   "estimated_slippage_pct_per_side": 0.1,
   "breakout_lookback": 20,
   "min_volume_ratio": 1.2,
+  "breakout_10_min_volume_ratio": 1.3,
+  "breakout_55_min_volume_ratio": 1.0,
+  "pullback_min_volume_ratio": 0.8,
+  "strategy_priority": ["breakout_20", "breakout_55", "breakout_10", "trend_pullback"],
+  "max_ai_reviews_per_scan": 15,
+  "ai_min_interval_seconds": 12,
   "rsi_min": 50,
   "rsi_max": 75,
   "target_r_multiple": 2.0,
