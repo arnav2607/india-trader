@@ -92395,33 +92395,33 @@
     },
     "interpretation": "Each setup is replayed separately using only data available at the signal close; next-session open entry, estimated charges/slippage, ATR stop/trail, 2R target, and 20-session time exit. The current constituent list is applied to historical data, so membership changes and survivor bias are not represented. Bootstrap scenarios are not forecasts."
   },
-  "last_run": "2026-12-18T17:47:06+00:00",
+  "last_run": "2026-12-21T21:12:39+00:00",
   "market_context": {
     "close": 25728.55078125,
     "sma20": 25793.557421875,
     "sma50": 24504.0169140625,
     "rsi14": 36.91,
     "atr14": 285.44,
-    "volume_ratio20": 0.0,
+    "volume_ratio20": 1.16,
     "high20": 26150.55078125,
     "low20": 25343.849609375,
     "returns_5d_pct": -0.75
   },
   "market_news": [
     {
+      "title": "Market News: Share Market Today, NIFTY, BSE/NSE LIVE, Sensex Today, Latest Share Market News Live Updates - Livemint",
+      "published": "Fri, 18 Dec 2026 08:00:00 GMT",
+      "source": "Livemint"
+    },
+    {
       "title": "Indian shares fall ahead of RBI decision; Nifty unwinds some of its closing-auction bounce - Reuters",
       "published": "Tue, 04 Aug 2026 07:00:00 GMT",
       "source": "Reuters"
     },
     {
-      "title": "Stock market next week: RBI MPC to US job data - top 5 factors that may dictate Sensex, Nifty movement | Check list - Livemint",
-      "published": "Sun, 29 Nov 2026 08:00:00 GMT",
-      "source": "Livemint"
-    },
-    {
-      "title": "Derivatives Trading Sinks at Biggest Indian Bourse on RBI Curbs - Bloomberg.com",
-      "published": "Mon, 03 Aug 2026 07:00:00 GMT",
-      "source": "Bloomberg.com"
+      "title": "NSE Shares Rally 35% in a Month; RBI Clears Corporate Bond Index Futures - NiftyTrader",
+      "published": "Fri, 27 Nov 2026 08:00:00 GMT",
+      "source": "NiftyTrader"
     },
     {
       "title": "NSE shares rise nearly 2% after RBI nod for corporate bond index futures - The Economic Times",
@@ -92434,6 +92434,11 @@
       "source": "Reuters"
     },
     {
+      "title": "Stock market next week: RBI MPC to US job data - top 5 factors that may dictate Sensex, Nifty movement | Check list - Livemint",
+      "published": "Sun, 29 Nov 2026 08:00:00 GMT",
+      "source": "Livemint"
+    },
+    {
       "title": "Nifty PSU Bank index up 2%; analysts see more upside ahead of RBI MPC - Business Standard",
       "published": "Mon, 03 Aug 2026 07:00:00 GMT",
       "source": "Business Standard"
@@ -92442,30 +92447,21 @@
       "title": "Indian shares muted ahead of crucial RBI policy decision - Reuters",
       "published": "Thu, 04 Jun 2026 07:00:00 GMT",
       "source": "Reuters"
-    },
-    {
-      "title": "Stock market crash today: BSE Sensex tanks over 1,000 points; Nifty50 at 22,231 - top reasons for fall - The Times of India",
-      "published": "Thu, 08 Oct 2026 07:00:00 GMT",
-      "source": "The Times of India"
     }
   ],
   "latest_scan": {
-    "date": "2026-12-18",
+    "date": "2026-12-21",
     "universe_name": "NIFTY 50",
     "universe_size": 50,
     "universe_source": "official_niftyindices_csv",
     "symbols_scanned": 50,
     "data_errors": [],
-    "setup_candidates": 4,
-    "ai_reviews": 4,
+    "setup_candidates": 0,
+    "ai_reviews": 0,
     "ai_review_deferred": 0,
-    "buy_signals": 3,
+    "buy_signals": 0,
     "paper_fills": 0,
-    "no_setup": 46,
-    "by_strategy": {
-      "20-day high breakout": 2,
-      "55-day high breakout": 1,
-      "Rising-trend pullback and reclaim": 1
-    }
+    "no_setup": 0,
+    "by_strategy": {}
   }
 }
