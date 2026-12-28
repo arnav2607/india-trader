@@ -110871,7 +110871,7 @@
     },
     "interpretation": "Each setup is replayed separately using only data available at the signal close; next-session open entry, estimated charges/slippage, ATR stop/trail, 2R target, and 20-session time exit. The current constituent list is applied to historical data, so membership changes and survivor bias are not represented. Bootstrap scenarios are not forecasts."
   },
-  "last_run": "2026-12-25T18:53:45+00:00",
+  "last_run": "2026-12-28T22:49:21+00:00",
   "market_context": {
     "close": 25280.400390625,
     "sma20": 25742.56494140625,
@@ -110886,7 +110886,7 @@
   "market_news": [
     {
       "title": "Market News: Share Market Today, NIFTY, BSE/NSE LIVE, Sensex Today, Latest Share Market News Live Updates - Livemint",
-      "published": "Tue, 22 Dec 2026 08:00:00 GMT",
+      "published": "Thu, 24 Dec 2026 08:00:00 GMT",
       "source": "Livemint"
     },
     {
@@ -110895,9 +110895,19 @@
       "source": "Reuters"
     },
     {
+      "title": "NSE Shares Rally 35% in a Month; RBI Clears Corporate Bond Index Futures - NiftyTrader",
+      "published": "Fri, 27 Nov 2026 08:00:00 GMT",
+      "source": "NiftyTrader"
+    },
+    {
       "title": "NSE shares rise nearly 2% after RBI nod for corporate bond index futures - The Economic Times",
       "published": "Fri, 27 Nov 2026 08:00:00 GMT",
       "source": "The Economic Times"
+    },
+    {
+      "title": "Why Is Stock Market Crashing Today? Crude Jitters, RBI Tone Among 3 Reasons Behind D-Street Selloff - NDTV Profit",
+      "published": "Thu, 08 Oct 2026 07:00:00 GMT",
+      "source": "NDTV Profit"
     },
     {
       "title": "Indian shares muted ahead of crucial RBI policy decision - Reuters",
@@ -110913,20 +110923,10 @@
       "title": "India's Sensex slumps to 32-month low on oil surge, foreign exodus - Reuters",
       "published": "Thu, 08 Oct 2026 07:00:00 GMT",
       "source": "Reuters"
-    },
-    {
-      "title": "Nifty PSU Bank index up 2%; analysts see more upside ahead of RBI MPC - Business Standard",
-      "published": "Mon, 03 Aug 2026 07:00:00 GMT",
-      "source": "Business Standard"
-    },
-    {
-      "title": "Stock market crash today: BSE Sensex tanks over 1,000 points; Nifty50 at 22,231 - top reasons for fall - The Times of India",
-      "published": "Thu, 08 Oct 2026 07:00:00 GMT",
-      "source": "The Times of India"
     }
   ],
   "latest_scan": {
-    "date": "2026-12-25",
+    "date": "2026-12-28",
     "universe_name": "NIFTY 50",
     "universe_size": 50,
     "universe_source": "official_niftyindices_csv",
@@ -110937,7 +110937,7 @@
     "ai_review_deferred": 0,
     "buy_signals": 0,
     "paper_fills": 0,
-    "no_setup": 50,
+    "no_setup": 0,
     "by_strategy": {}
   }
 }
